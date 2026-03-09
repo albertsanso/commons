@@ -11,10 +11,10 @@ import static java.util.Objects.isNull;
 @Named
 public class SynchronousQueryBus implements QueryBus {
 
-    private Map<String, DomainQueryHandler> registry;
+    private Map<String, DomainQueryHandler<?, ?>> registry;
 
     @Inject
-    public SynchronousQueryBus(List<DomainQueryHandler<? extends DomainQuery>> handlersList) {
+    public SynchronousQueryBus(List<DomainQueryHandler<? extends DomainQuery, ?>> handlersList) {
         this.registry = new HashMap<>();
         if (!isNull(handlersList)) {
             handlersList.forEach(this::registerHandler);
@@ -22,17 +22,19 @@ public class SynchronousQueryBus implements QueryBus {
     }
 
     @Override
-    public DomainQueryResponse push(DomainQuery query) {
-        DomainQueryHandler handler = registry.get(query.getClass().getName());
+    @SuppressWarnings("unchecked")
+    public <R> DomainQueryResponse<R> push(DomainQuery query) {
+        DomainQueryHandler<?, ?> handler = registry.get(query.getClass().getName());
         return executeInmediately(query, handler);
     }
 
-    private DomainQueryResponse executeInmediately(DomainQuery query, DomainQueryHandler handler) {
-        return handler.handle(query);
+    @SuppressWarnings("unchecked")
+    private <R> DomainQueryResponse<R> executeInmediately(DomainQuery query, DomainQueryHandler<?, ?> handler) {
+        return ((DomainQueryHandler<DomainQuery, R>) handler).handle(query);
     }
 
     @Override
-    public void registerHandler(DomainQueryHandler handler) {
+    public void registerHandler(DomainQueryHandler<?, ?> handler) {
         if (registry.containsKey(handler.handles().getName())) {
             throw new IllegalStateException("Query registered yet!");
         }

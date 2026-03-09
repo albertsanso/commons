@@ -3,8 +3,8 @@ package org.albertsanso.commons.query;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
-public abstract class DomainQueryHandler<T extends DomainQuery> {
-    public abstract DomainQueryResponse handle(T query);
+public abstract class DomainQueryHandler<T extends DomainQuery, R> {
+    public abstract DomainQueryResponse<R> handle(T query);
 
     public Class<T> handles() {
         Class clazz = getClass();
