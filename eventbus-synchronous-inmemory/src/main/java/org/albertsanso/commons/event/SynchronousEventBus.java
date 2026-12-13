@@ -1,7 +1,7 @@
 package org.albertsanso.commons.event;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import java.util.*;
 
 import static java.util.Objects.isNull;
